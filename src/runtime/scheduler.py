@@ -211,6 +211,24 @@ class AudioDownloader:
                     self._sem.release()
                     return
                 vpn_url, headers = client.get_stream_params(url)
+                probe_cmd = [
+                    "ffprobe",
+                    "-v", "error",
+                    "-headers", headers,
+                    "-show_entries", "stream=index,codec_type,codec_name",
+                    "-of", "json",
+                    vpn_url,
+                ]
+
+                probe = subprocess.run(
+                    probe_cmd,
+                    capture_output=True,
+                    text=True,
+                    timeout=30,
+                )
+
+                print(f"[AudioProbe {sub_id}] {probe.stdout}")
+                print(f"[AudioProbe {sub_id}] {probe.stderr}")
                 path = os.path.join(self._dir, f"{sub_id}.raw")
                 if os.path.exists(path):
                     os.remove(path)
